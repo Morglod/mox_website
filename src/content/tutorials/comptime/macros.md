@@ -9,9 +9,41 @@ A function whose name starts with `#` is a macro. Its body is put into the calle
 ## A simple macro
 
 ```mox
+fn #temp_i32(): *i32 {
+    temp : i32 = #memory_garbage;
+    return temp.^; // return a pointer to temp variable
+}
+
+fn main() {
+    {
+        temp_pointer := #temp_i32();
+        // temp_pointer points to `temp` variable on the stack
+    }
+    // the array is gone here
+}
+```
+
+Basically this:
+
+```mox
+temp_pointer := #temp_i32();
+```
+
+Becomes this, from compiler perspective:
+
+```mox
+temp : i32 = #memory_garbage;
+temp_pointer := temp.^;
+```
+
+But `temp` variable is invisible in caller scope
+
+### One more example
+
+```mox
 fn #temp_memory($size: i64): []u8 {
     buf: [$size]u8 = #memory_garbage;
-    return buf.^ |> slice();
+    return buf.^ |> slice(); // here we pipe buffer pointer to fn slice(array_ptr: *[$N]$T)
 }
 
 fn main() {
@@ -89,14 +121,19 @@ A macro can take code (`__ast_ptr`) and insert it with `#land_ast`:
 
 ```mox
 fn #repeat(n: u64, code: __ast_ptr) {
-    `it: u64 = 0;
-    while (`it < n) {
-        `#land_ast code;
-        `it = `it + 1;
+    { // <----
+      //    with this scope we hide `it variable from caller,
+      //    but it will be still avaliable for passed `code`
+        
+        `it: u64 = 0;
+        while (`it < n) {
+            `#land_ast code;
+            `it = `it + 1;
+        }
     }
 }
 
-fn main() {
+#linkc fn main() {
     total : u64 = 0;
     #repeat(10, #ast total += it);
 }

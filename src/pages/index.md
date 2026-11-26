@@ -186,23 +186,23 @@ fn main() {
 
 200k simple functions, emitting an executable:
 
-| Compiler         | Time      | vs mox |
-| ---------------- | --------- | ------ |
-| mox jit          | 0.499 sec | 1.0x   |
-| mox llvm         | 8.8 sec   | 17.6x  |
-| clang 19.1.3     | 13.3 sec  | 26.7x  |
-| odin dev-2026-08 | 13.8 sec  | 27.7x  |
-| rustc 1.96.1     | 33.9 sec  | 67.9x  |
+|                  | emit exe  | vs mox |
+|------------------|-----------|--------|
+| mox 0.3.1 jit    | 0.5 sec   |   1.0x |
+| mox 0.3.1 llvm   | 2.5 sec   |   5.0x |
+| odin dev-2026-11 | 7.69 sec  |  15.4x |
+| clang 19.1.3     | 13.3 sec  |  26.6x |
+| rustc 1.100.0    | 33 sec    |  66.0x |
 
 25k generics over 8 types, emitting an executable:
 
-| Compiler         | Time      | vs mox |
-| ---------------- | --------- | ------ |
-| mox jit          | 1.24 sec  | 1.0x   |
-| mox llvm         | 15.48 sec | 12.5x  |
-| clang++ 19.1.3   | 39.64 sec | 32.0x  |
-| rustc 1.96.1     | 43.56 sec | 35.1x  |
-| odin dev-2026-08 | 59.09 sec | 47.7x  |
+|                  | emit exe  | vs mox |
+|------------------|-----------|--------|
+| mox 0.3.1 jit    | 1.25 sec  |   1.0x |
+| mox 0.3.1 llvm   | 7.7 sec   |   6.2x |
+| odin dev-2026-11 | 9.4 sec   |   7.5x |
+| clang++ 19.1.3   | 36.2 sec  |  29.0x |
+| rustc 1.100.0    | 38.3 sec  |  30.6x |
 
 [Full benchmark](https://github.com/Morglod/mox/blob/master/benchmark/result.md)
 
