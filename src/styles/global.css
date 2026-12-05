@@ -5,6 +5,7 @@
   --link: #0969da;
   --border: #d1d9e0;
   --code-bg: #f6f8fa;
+  --header-height: 72px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -51,6 +52,7 @@ header {
   gap: 8px 20px;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--header-height);
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
 }
@@ -100,6 +102,13 @@ pre {
   border-radius: 6px;
   overflow-x: auto;
   line-height: 1.45;
+}
+
+main img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
 }
 
 .astro-code {

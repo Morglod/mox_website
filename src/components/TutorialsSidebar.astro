@@ -91,10 +91,13 @@ const here = (url: string) => (url === current ? 'page' : undefined);
       position: sticky;
       top: 0;
       align-self: start;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - var(--header-height));
     }
 
     .toc {
-      max-height: calc(100vh - 90px);
+      min-height: 0;
       overflow-y: auto;
     }
   }

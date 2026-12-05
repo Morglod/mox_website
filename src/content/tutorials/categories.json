@@ -4,5 +4,6 @@
   { "id": "memory", "title": "Memory" },
   { "id": "comptime", "title": "Compile time" },
   { "id": "libraries", "title": "C libraries" },
+  { "id": "game", "title": "Games" },
   { "id": "modules", "title": "Modules" }
 ]
