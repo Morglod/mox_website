@@ -1,0 +1,180 @@
+import "std.mox";
+import "std/random.mox";
+const rl := import "vendor/raylib.mox";
+import "build.mox";
+
+const SCREEN_WIDTH := 800;
+const SCREEN_HEIGHT := 600;
+const WALL_SPACING := 400;
+const WALL_WIDTH := 32;
+const PIPE_CAP := 20;
+
+struct Wall {
+    pos: f32;
+    hole_y: f32;
+    hole_size: f32;
+}
+
+fn make_wall(pos_x: f32): Wall {
+    hole_size := random_in_range(200.0f, 300.0f);
+
+    return .{
+        pos = pos_x;
+        hole_y = random_in_range(0.0f, SCREEN_HEIGHT - hole_size);
+        hole_size = hole_size;
+    };
+}
+
+fn spawn_initial_walls(walls: *DynArr(Wall)) {
+    push(walls, make_wall(WALL_SPACING));
+    push(walls, make_wall(WALL_SPACING * 2));
+}
+
+fn draw_pipe_part(tex: rl.Texture2D, src_y: f32, dest: rl.Rectangle) {
+    rl.DrawTexturePro(
+        tex,
+        .{ 0, src_y, WALL_WIDTH, PIPE_CAP },
+        dest,
+        .{ 0, 0 },
+        0.0f,
+        rl.COLOR_WHITE
+    );
+}
+
+fn draw_wall(tex: rl.Texture2D, top: rl.Rectangle, bottom: rl.Rectangle) {
+    draw_pipe_part(tex, PIPE_CAP,     .{ top.x, top.y, top.width, top.height - PIPE_CAP });
+    draw_pipe_part(tex, PIPE_CAP * 3, .{ top.x, top.y + top.height - PIPE_CAP, top.width, PIPE_CAP });
+    draw_pipe_part(tex, 0,            .{ bottom.x, bottom.y, bottom.width, PIPE_CAP });
+    draw_pipe_part(tex, PIPE_CAP,     .{ bottom.x, bottom.y + PIPE_CAP, bottom.width, bottom.height - PIPE_CAP });
+}
+
+bg_png : []u8 = #run fs_read_file_full(build_resolve_path("./assets/Background2.png"));
+bird_png : []u8 = #run fs_read_file_full(build_resolve_path("./assets/Bird2-1.png"));
+pipes_png : []u8 = #run fs_read_file_full(build_resolve_path("./assets/PipeStyle1.png"));
+
+fn texture_from_memory(bytes: []u8): rl.Texture2D {
+    image := rl.LoadImageFromMemory(".png", bytes.ptr, bytes.len.cast(i32));
+    defer rl.UnloadImage(image);
+    return rl.LoadTextureFromImage(image);
+}
+
+#linkc fn main(): i32 {
+    rl.InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "flapping bird");
+    defer rl.CloseWindow();
+
+    prng_reset_default(time_unix_ms().cast(u64));
+
+    gravity : f32 = 500;
+    jump_acc : f32 = 400;
+    jump_decc : f32 = 400;
+    max_jump_velocity := jump_acc * 2.0f;
+
+    game_speed : f32 = 100;
+    score : f32 = 0;
+    jump_velocity : f32 = 0;
+    pos_x : f32 = 0;
+    pos_y : f32 = 100;
+    is_dead := false;
+
+    walls: DynArr(Wall) = 0;
+    dynarr_init(walls.^);
+    defer dynarr_free(walls.^);
+    spawn_initial_walls(walls.^);
+
+    tex_bg := bg_png |> texture_from_memory();
+    tex_bird := bird_png |> texture_from_memory();
+    tex_pipes := pipes_png |> texture_from_memory();
+
+    while (!rl.WindowShouldClose()) {
+        rl.BeginDrawing();
+        defer rl.EndDrawing();
+
+        dt := rl.GetFrameTime();
+
+        new_score := floor(pos_x / WALL_SPACING);
+        if (new_score > score) {
+            score = new_score;
+            game_speed += 20.0f;
+
+            push(walls.^, make_wall(pos_x + WALL_SPACING * 2));
+
+            if (walls.items[0].pos + WALL_WIDTH < pos_x - SCREEN_WIDTH / 2) {
+                remove_at(walls.^, 0);
+            }
+        }
+
+        rl.ClearBackground(.{ 24, 24, 24, 255 });
+        rl.DrawTexturePro(
+            tex_bg,
+            .{ pos_x * 0.1f, 0, tex_bg.width.cast(f32), tex_bg.height.cast(f32) },
+            .{ 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT },
+            .{ 0, 0 },
+            0.0f,
+            .{ 240, 240, 240, 255 }
+        );
+
+        rl.BeginMode2D(.{
+            offset = .{ SCREEN_WIDTH / 2, 0 },
+            target = .{ pos_x, 0 },
+            rotation = 0,
+            zoom = 1,
+        });
+
+        bird_frame := floor(jump_velocity / max_jump_velocity * 4.0f);
+        rl.DrawTexturePro(
+            tex_bird,
+            .{ bird_frame * 16, 0, 16, 16 },
+            .{ pos_x, pos_y, 50, 50 },
+            .{ 25, 25 },
+            clamp(gravity - jump_velocity, -180, 180) / 5,
+            rl.COLOR_WHITE
+        );
+
+        bird_center := [2]f32.{ pos_x, pos_y };
+        for (wall : iterate(walls.items)) {
+            top := rl.Rectangle.{ wall.pos, 0, WALL_WIDTH, wall.hole_y };
+            bottom := rl.Rectangle.{ wall.pos, wall.hole_y + wall.hole_size, WALL_WIDTH, SCREEN_HEIGHT };
+
+            draw_wall(tex_pipes, top, bottom);
+
+            if (rl.CheckCollisionCircleRec(bird_center, 10.0f, top) || rl.CheckCollisionCircleRec(bird_center, 10.0f, bottom)) {
+                is_dead = true;
+            }
+        }
+
+        rl.EndMode2D();
+
+        if (!is_dead) {
+            velocity := gravity - jump_velocity;
+            jump_velocity = clamp(jump_velocity - jump_decc * dt, 0.0f, max_jump_velocity);
+            if (rl.IsKeyPressed(rl.KEY_SPACE)) {
+                jump_velocity += jump_acc;
+            }
+
+            pos_y += velocity * dt;
+            pos_x += game_speed * dt;
+
+            text := #format_temp("SCORE: {}\0", .{ score.cast(u32) }, nullptr(Alloc));
+            rl.DrawText(text.ptr, 10, 10, 24, rl.COLOR_YELLOW);
+        }
+        else {
+            rl.DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, .{ 0, 0, 0, 180 });
+            text := #format_temp("FINAL SCORE: {}\nPRESS SPACE\0", .{ score.cast(u32) }, nullptr(Alloc));
+            rl.DrawText(text.ptr, 200, 200, 24, rl.COLOR_YELLOW);
+
+            if (rl.IsKeyPressed(rl.KEY_SPACE)) {
+                is_dead = false;
+                pos_x = 0;
+                pos_y = 100;
+                game_speed = 100;
+                jump_velocity = 200;
+                score = 0;
+
+                dynarr_reset(walls.^);
+                spawn_initial_walls(walls.^);
+            }
+        }
+    }
+
+    return 0;
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="A wall: two rectangles with a hole between them">
+  <style>
+    text { font: 13px ui-monospace, 'Cascadia Code', Consolas, monospace; fill: #1f2328; }
+    .note { font-family: system-ui, 'Segoe UI', sans-serif; fill: #59636e; }
+    .line { stroke: #59636e; stroke-width: 1; fill: none; }
+    .dash { stroke: #59636e; stroke-width: 1; fill: none; stroke-dasharray: 4 3; }
+    .in { fill: #e6edf3; }
+    .in-line { stroke: #9198a1; stroke-width: 1; fill: none; }
+    .arrow { fill: #59636e; }
+    .in-arrow { fill: #9198a1; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6edf3; }
+      .note { fill: #9198a1; }
+      .line, .dash { stroke: #9198a1; }
+      .arrow { fill: #9198a1; }
+      .screen { stroke: #30363d; }
+    }
+  </style>
+  <rect class="screen" x="120" y="50" width="400" height="300" fill="#181818" stroke="#d1d9e0"/>
+  <text class="note" x="120" y="40">screen, 800 x 600</text>
+
+  <rect x="320" y="50" width="16" height="90" fill="#00e430"/>
+  <rect x="320" y="260" width="16" height="90" fill="#00e430"/>
+  <rect x="320" y="350" width="16" height="50" fill="#00e430" opacity="0.35"/>
+  <path class="dash" d="M320 350V400H336V350"/>
+
+  <path class="in-line" d="M290 55V135M285 50H295M285 140H295"/><path class="in-arrow" d="M290 51l-4 7h8zM290 139l-4 -7h8z"/>
+  <text class="in" x="280" y="99" text-anchor="end">hole_y</text>
+  <path class="in-line" d="M290 145V255M285 140H295M285 260H295"/><path class="in-arrow" d="M290 141l-4 7h8zM290 259l-4 -7h8z"/>
+  <text class="in" x="280" y="204" text-anchor="end">hole_size</text>
+
+  <text class="in" x="350" y="99">top</text>
+  <text class="in" x="350" y="309">bottom</text>
+
+  <path class="line" d="M320 44V22"/>
+  <text x="312" y="26" text-anchor="end">pos</text>
+  <path class="line" d="M336 44V22"/>
+  <text x="344" y="26">WALL_WIDTH</text>
+
+  <text class="note" x="350" y="382">the rest of bottom is below the screen</text>
+</svg>
