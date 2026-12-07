@@ -13,10 +13,11 @@
 <h2 id="setup">Setup</h2>
 <p>Keep the compiler executable next to the <code>modules</code> folder.</p>
 <p>Mox has no linker of its own. By default it calls clang, so clang should be installed.</p>
-<p>On Linux:</p>
-<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> clang</span></span></code></pre>
-<p>On Windows, install clang with MSYS2 or MSVC. See <a href="https://github.com/Morglod/mox/blob/master/docs/1_prerequisites.md" rel="nofollow noopener noreferrer" target="_blank">prerequisites</a> for details.</p>
 <p>PS: clang is just the default. Any linker works — lld, ld, link.exe, mold. See <a href="https://github.com/Morglod/mox/blob/master/docs/linker.md" rel="nofollow noopener noreferrer" target="_blank">docs/linker.md</a>.</p>
+<h3 id="on-windows">On Windows</h3>
+<p>Install clang with MSYS2 or MSVC. See <a href="https://github.com/Morglod/mox/blob/master/docs/1_prerequisites.md" rel="nofollow noopener noreferrer" target="_blank">prerequisites</a> for details.</p>
+<h3 id="on-linux">On Linux:</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> apt</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> clang</span></span></code></pre>
 <h2 id="run">Run</h2>
 <pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">mox</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> help</span></span>
 <span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">mox</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> ./hello.mox</span></span>
