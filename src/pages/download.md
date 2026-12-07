@@ -20,15 +20,17 @@ Keep the compiler executable next to the `modules` folder.
 
 Mox has no linker of its own. By default it calls clang, so clang should be installed.
 
-On Linux:
+PS: clang is just the default. Any linker works — lld, ld, link.exe, mold. See [docs/linker.md](https://github.com/Morglod/mox/blob/master/docs/linker.md).
+
+### On Windows
+
+Install clang with MSYS2 or MSVC. See [prerequisites](https://github.com/Morglod/mox/blob/master/docs/1_prerequisites.md) for details.
+
+### On Linux
 
 ```bash
 sudo apt install clang
 ```
-
-On Windows, install clang with MSYS2 or MSVC. See [prerequisites](https://github.com/Morglod/mox/blob/master/docs/1_prerequisites.md) for details.
-
-PS: clang is just the default. Any linker works — lld, ld, link.exe, mold. See [docs/linker.md](https://github.com/Morglod/mox/blob/master/docs/linker.md).
 
 ## Run
 
