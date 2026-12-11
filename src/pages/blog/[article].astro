@@ -1,0 +1,31 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import { formatDate, getBlogPosts, type BlogEntry } from '../../lib/blog.ts';
+
+export const getStaticPaths = (async () => {
+  const posts = await getBlogPosts();
+  return posts.map((post) => ({ params: { article: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+type Props = { post: BlogEntry };
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date } = post.data;
+---
+
+<Page frontmatter={{ title: `${title} - Mox blog`, description }}>
+  <h1>{title}</h1>
+  <p class="meta">
+    <time datetime={formatDate(date)}>{formatDate(date)}</time> · <a href="/blog/">All articles</a>
+  </p>
+  <Content />
+</Page>
+
+<style>
+  .meta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import Page from '../../layouts/Page.astro';
+import { formatDate, getBlogPosts, postUrl } from '../../lib/blog.ts';
+
+const posts = await getBlogPosts();
+const frontmatter = {
+  title: 'Blog - Mox programming language',
+  description: 'Articles about the Mox programming language and how its compiler is built.',
+};
+---
+
+<Page frontmatter={frontmatter}>
+  <h1>Blog</h1>
+  <dl>
+    {
+      posts.map((post) => (
+        <>
+          <dt>
+            <a href={postUrl(post)}>{post.data.title}</a>
+            <time datetime={formatDate(post.data.date)}>{formatDate(post.data.date)}</time>
+          </dt>
+          <dd>{post.data.description}</dd>
+        </>
+      ))
+    }
+  </dl>
+</Page>
+
+<style>
+  dt {
+    margin-top: 16px;
+    font-weight: 600;
+  }
+
+  time {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 2px 0 0;
+    color: var(--muted);
+  }
+</style>
